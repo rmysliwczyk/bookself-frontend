@@ -19,7 +19,6 @@ interface BookFormProps {
 }
 
 export default function BookForm({defaultValues, onValidated, loading}: BookFormProps) {
-	console.log(defaultValues?.cover_picture?.name);
 	const [filename, setFilename] = useState<String>();
 
 	const bookData = defaultValues ? defaultValues :
@@ -32,6 +31,27 @@ export default function BookForm({defaultValues, onValidated, loading}: BookForm
 			visibility_to_others: false,
 			cover_picture: null
 		}
+
+	function handleCoverSelected(event: React.ChangeEvent<HTMLInputElement>) {
+		let files = (event.target as HTMLInputElement).files;
+		if (files && files.length > 0) {
+			let thumbnailContainer = document.querySelector('#thumbnail') as HTMLImageElement;
+
+			const reader = new FileReader()
+
+			if (thumbnailContainer) {
+				reader.onload = (e) => {
+					if (e.target?.result) {
+						thumbnailContainer.src = String(e.target.result);
+					}
+				};
+			}
+
+			reader.readAsDataURL(files[0]);
+
+			setFilename(files[0].name);
+		}
+	}
 
 	async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
 		event.preventDefault()
@@ -53,8 +73,8 @@ export default function BookForm({defaultValues, onValidated, loading}: BookForm
 		delete formDataObject.cover_picture
 
 		onValidated({data: formDataObject as any as BookFormData, cover_picture: coverPicture})
-
 	}
+
 
 	useEffect(() => {
 		if (defaultValues?.cover_picture?.name !== "cover.jpg") {
@@ -81,16 +101,14 @@ export default function BookForm({defaultValues, onValidated, loading}: BookForm
 							</FormGroup>
 						</Grid>
 						<Grid size={12} key="cover_image">
-							<Button component="label" variant="contained" sx={{width: "100%", height: "100%"}}>Upload cover image <Input sx={{display: "none"}} type="file" name="cover_picture" onChange={(event) => {
-								let files = (event.target as HTMLInputElement).files;
-								if (files && files.length > 0) {
-									setFilename(files[0].name);
-								}
-							}}/>
+							<Button component="label" variant="contained" sx={{width: "100%", height: "100%"}}>Upload cover image <Input sx={{display: "none"}} type="file" name="cover_picture" onChange={handleCoverSelected}/>
 							</Button>
 						</Grid>
 						<Grid size={12} sx={{textAlign: 'center'}}>
 							{filename ? <p>Selected file: {filename}</p> : ""}
+						</Grid>
+						<Grid size={12}>
+							<img id='thumbnail' style={{'width': '100%'}}/>
 						</Grid>
 						<Grid size={12} sx={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
 							<Button variant='contained' type="submit" disabled={loading} sx={{width: "100px"}}>
